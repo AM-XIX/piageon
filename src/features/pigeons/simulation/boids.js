@@ -12,9 +12,10 @@ const tmpVec = new THREE.Vector3();
 const tmpVec2 = new THREE.Vector3();
 
 export function updateBoids( agents, dt, { worldHalfSize = WORLD_HALF_SIZE, wanderStrength = 0.4, groundY = GROUND_Y } = {} ) {
+  const safeDt = Math.min(dt, 0.05);
   for (let i = 0; i < agents.length; i++) {
     const p = agents[i]; 
-    const motion = updateLocomotionState(p, dt);
+    const motion = updateLocomotionState(p, safeDt);
     const params = getBoidParamsForCluster(p.clusterId);
 
     const dynamicPersonalSpace = p.isLeader ? 1.0 : 0.7;
@@ -22,7 +23,7 @@ export function updateBoids( agents, dt, { worldHalfSize = WORLD_HALF_SIZE, wand
     if (motion.mode === "idle") {
       p.velocity.multiplyScalar(0.9);
       limitVector(p.velocity, params.maxSpeed * 0.2);
-      p.position.addScaledVector(p.velocity, dt);
+      p.position.addScaledVector(p.velocity, safeDt);
       p.position.y = groundY;
       p.acceleration.set(0, 0, 0);
       continue;
@@ -35,28 +36,29 @@ export function updateBoids( agents, dt, { worldHalfSize = WORLD_HALF_SIZE, wand
       worldHalfSize,
       wanderStrength,
       motion,
-      dynamicPersonalSpace
+      dynamicPersonalSpace,
+      safeDt
     );
     p.acceleration.add(steering);
-    const frameEnergy = steering.lengthSq() * dt;
+    const frameEnergy = steering.lengthSq() * safeDt;
     if (p.stats) {
       p.stats.energySpent = (p.stats.energySpent ?? 0) + frameEnergy;
     }
 
-    p.velocity.addScaledVector(p.acceleration, dt);
+    p.velocity.addScaledVector(p.acceleration, safeDt);
     const speedCap =
       motion.mode === "turn"
         ? params.maxSpeed * 0.35
         : params.maxSpeed * 0.65;
     limitVector(p.velocity, speedCap);
 
-    p.position.addScaledVector(p.velocity, dt);
+    p.position.addScaledVector(p.velocity, safeDt);
     p.position.y = groundY;
     p.acceleration.set(0, 0, 0);
   }
 }
 
-function computeBoidSteering(p, agents, params, worldHalfSize, wanderStrength, motion, personalSpace) {
+function computeBoidSteering(p, agents, params, worldHalfSize, wanderStrength, motion, personalSpace, dt) {
   const perception = Math.min(p.genome[IDX_PERCEPTION] ?? 1.5, 3.0); // Limite max de perception
   
   const maxForce = p.genome[IDX_MAX_FORCE] ?? 0.05;
@@ -136,7 +138,7 @@ function computeBoidSteering(p, agents, params, worldHalfSize, wanderStrength, m
 
   steering.add(steerToBounds(p, maxSpeed, maxForce, worldHalfSize));
 
-  const wander = randomFlatVector().setLength(maxForce * wanderStrength);
+  const wander = updateWander(p, wanderStrength, maxForce, dt);
   steering.add(wander);
 
   if (motion.mode === "turn" && motion.heading) {
@@ -181,6 +183,17 @@ function randomFlatVector() {
   const v = new THREE.Vector3(Math.random() - 0.5, 0, Math.random() - 0.5);
   if (v.lengthSq() === 0) v.set(1, 0, 0);
   return v.normalize();
+}
+
+function updateWander(agent, strength, maxForce, dt) {
+  agent.wanderTimer -= dt;
+  if (agent.wanderTimer <= 0) {
+    agent.wanderTimer = 0.8 + Math.random() * 1.2;
+    agent.wanderTarget.copy(randomFlatVector());
+  }
+
+  agent.wanderDirection.lerp(agent.wanderTarget, Math.min(1, dt * 3));
+  return agent.wanderDirection.clone().setLength(maxForce * strength);
 }
 
 function randomRange(min, max) {

@@ -37,6 +37,7 @@ const haloGeometry = new THREE.CircleGeometry(0.4, 32);
 
 export function PigeonInstance({ agent, baseScene, animations }) {
   const groupRef = useRef();
+  const orientationRef = useRef(new THREE.Object3D());
   const haloMatRef = useRef();
   const displayedPartyRef = useRef(agent.party);
 
@@ -45,6 +46,7 @@ export function PigeonInstance({ agent, baseScene, animations }) {
     
     const finalScale = agent.isLeader ? 0.22 : 0.12;
     clone.scale.setScalar(finalScale);
+    clone.rotation.y = Math.PI;
     
     clone.traverse((obj) => {
       if (obj.isMesh) {
@@ -94,7 +96,7 @@ export function PigeonInstance({ agent, baseScene, animations }) {
   }, [actions, mixer, agent.party]);
 
   // Boucle de rendu
-  useFrame(() => {
+  useFrame((_, dt) => {
     if (!groupRef.current) return;
 
     // Triggers d'animations
@@ -157,7 +159,12 @@ export function PigeonInstance({ agent, baseScene, animations }) {
         const dir = agent.velocity.clone().normalize();
         const target = agent.position.clone().add(dir);
         target.y = groupRef.current.position.y;
-        groupRef.current.lookAt(target);
+        orientationRef.current.position.copy(groupRef.current.position);
+        orientationRef.current.lookAt(target);
+        groupRef.current.quaternion.slerp(
+          orientationRef.current.quaternion,
+          1 - Math.exp(-dt * 10)
+        );
       }
       groupRef.current.position.copy(agent.position);
     }
