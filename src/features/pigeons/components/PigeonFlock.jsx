@@ -25,10 +25,6 @@ export function PigeonFlock({
   const accumRef = useRef(0);
 
   useFrame((state, dt) => {
-    agentsRef.current.forEach(agent => {
-      agent.age += dt * timeScale;
-    });
-
     accumRef.current += dt;
     
     if (accumRef.current >= 0.1) {

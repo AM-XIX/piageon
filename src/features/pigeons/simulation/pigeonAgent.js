@@ -9,6 +9,7 @@ export function createPigeonAgent({ id, position, party = randomParty(), genome 
   );
   if (velocity.lengthSq() === 0) velocity.set(1, 0, 0);
   velocity.setLength(0.3 + Math.random() * 0.3);
+  const wanderDirection = velocity.clone().normalize();
 
   return {
     id,
@@ -17,6 +18,9 @@ export function createPigeonAgent({ id, position, party = randomParty(), genome 
     position: position.clone().setY(groundY),
     velocity,
     acceleration: new THREE.Vector3(),
+    wanderDirection,
+    wanderTarget: wanderDirection.clone(),
+    wanderTimer: 0.5 + Math.random(),
 
     // partie génétique / politique
     genome,

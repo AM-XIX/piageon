@@ -16,12 +16,14 @@ const getFluidNoise = (t, seed) => {
 
 const FlyingPigeon = ({ scene, animations, seed, speed, baseHeight, radius, color }) => {
   const group = useRef();
+  const orientation = useRef(new THREE.Object3D());
   const targetPos = new THREE.Vector3();
   const lookTarget = new THREE.Vector3();
 
   const clone = useMemo(() => {
     const c = SkeletonUtils.clone(scene);
     c.scale.setScalar(0.15); 
+    c.rotation.y = Math.PI;
     
     c.traverse((obj) => {
       if (obj.isMesh) {
@@ -60,7 +62,7 @@ const FlyingPigeon = ({ scene, animations, seed, speed, baseHeight, radius, colo
     targetPos.set(x, y, z);
     
     // Interpolation
-    group.current.position.lerp(targetPos, 0.1);
+    group.current.position.lerp(targetPos, 1 - Math.exp(-delta * 5));
 
     // Orientation : Regard vers l'avant
     const aheadT = t + 0.15;
@@ -69,11 +71,16 @@ const FlyingPigeon = ({ scene, animations, seed, speed, baseHeight, radius, colo
     const ay = baseHeight + getFluidNoise(aheadT * 0.6, seed + 200);
     
     lookTarget.set(ax, ay, az);
-    group.current.lookAt(lookTarget);
+    orientation.current.position.copy(group.current.position);
+    orientation.current.lookAt(lookTarget);
+    group.current.quaternion.slerp(
+      orientation.current.quaternion,
+      1 - Math.exp(-delta * 6)
+    );
 
     // Inclinaison lors des virages
     const turnIntensity = Math.sin(t * 0.3 + seed);
-    group.current.rotation.z = turnIntensity * 0.5;
+    group.current.rotateZ((turnIntensity * 0.5 - group.current.rotation.z) * 0.08);
   });
 
   return <primitive object={clone} ref={group} />;

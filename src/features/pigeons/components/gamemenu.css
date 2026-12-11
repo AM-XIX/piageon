@@ -1,12 +1,13 @@
 .pigeon-hud{
   position: absolute;
-  top: 1%;
-  left:1%;
+  top: 5.25rem;
+  left: 1rem;
   width: 220px;
-  max-height: calc(100vh - 120px);
+  max-height: calc(100vh - 7rem);
   overflow: auto;
   backdrop-filter: blur(10px);
-  padding: 10px;
+  padding: 0;
+  z-index: 9;
 }
 
 /* Sections */
@@ -14,8 +15,8 @@
   padding: 8px;
   margin-bottom: 8px;
   border-radius: 10px;
-  background: rgba(6, 34, 57, 0.25);
-  border: 1px solid rgba(220, 240, 255, 0.35);
+  background: rgba(25, 68, 51, 0.58);
+  border: 1px solid rgba(226, 245, 218, 0.28);
 }
 
 /* Titres */
@@ -40,7 +41,7 @@
 
 .hud-label{
   font-size: 11px;
-  color: #e6f4ff;
+  color: #e5f2d9;
   font-weight: 650;
   letter-spacing: .06em;
 
@@ -70,8 +71,8 @@
   padding: 5px 6px;
   border-radius: 8px;
 
-  background: rgba(180, 220, 255, 0.08);
-  border: 1px solid rgba(150, 200, 255, 0.18);
+  background: rgba(226, 245, 218, 0.1);
+  border: 1px solid rgba(226, 245, 218, 0.16);
 }
 
 .party-dot{
@@ -85,7 +86,7 @@
 .party-name{
   flex: 1;
   font-size: 11px;
-  color: #e6f4ff;
+  color: #e5f2d9;
   font-weight: 650;
   letter-spacing: .06em;
 
@@ -103,7 +104,7 @@
 @media (max-width: 900px){
   .pigeon-hud{
     width: 240px;
-    top: 4%;
+    top: 5rem;
     left: 3%;
     padding: 9px;
   }
@@ -114,14 +115,15 @@
 /* Téléphone */
 @media (max-width: 600px){
   .pigeon-hud{
-    width: min(92vw, 340px);
-    left: 50%;
-    top: auto;
-    bottom: 14px;
-    transform: translateX(-50%);
+    width: min(220px, calc(100vw - 1.5rem));
+    left: 0.75rem;
+    top: 4.75rem;
+    bottom: auto;
+    transform: none;
+    z-index: 9;
 
-    max-height: 42vh; /* évite de bouffer l’écran */
-    padding: 10px;
+    max-height: calc(100vh - 6rem);
+    padding: 0;
   }
 }
 

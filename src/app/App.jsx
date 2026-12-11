@@ -19,13 +19,14 @@ export default function App() {
         <SceneCanvas />
         <PigeonHud />
         <PigeonCard />
+        <div className="controls-hint" aria-label="Contrôles de navigation">
+          <span className="controls-key">ZQSD</span>
+          <span>ou</span>
+          <span className="controls-key">↑ ↓ ← →</span>
+          <span>pour explorer · Espace monter · Shift descendre</span>
+        </div>
       </main>
 
-      <footer className="ui-footer">
-        <span>
-          Contrôle de la direction de la caméra avec les <strong>Flèches</strong> et <strong>ZQSD</strong>...
-        </span>
-      </footer>
     </div>
   );
 }
